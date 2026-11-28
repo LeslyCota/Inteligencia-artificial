@@ -25,60 +25,71 @@ X, y = make_classification(
     random_state=42#fija una semilla aleatoria
 )
 
+#imprime: X.shape[0].-cantidad de filas, X.shape[1].-cantidad de columnas
 print(f"Registros: {X.shape[0]} | Columnas: {X.shape[1]} | Clases: {len(np.unique(y))}")
 
-# 2. Dividir en entrenamiento (9,600) y prueba (2,400)
-X_train, X_test, y_train, y_test = train_test_split(
+#Dividir en entrenamiento (9,600) y prueba (2,400)
+X_train, X_test, y_train, y_test = train_test_split(#train: para las caracteristicas y etiquetas de prueba, test:caracteristicas y etiquetas de entrenamiento
     X, y, test_size=0.20, random_state=42, stratify=y
+    #test_size para reservar el 20% de los datos para prueba y el otro 80% para entrenamiento
+    #random_state fija la semilla 
+    #stratify mantiene la misma proporcion de clases
 )
 
-# 3. Escalar características para que ninguna variable domine la distancia
-escalador = StandardScaler()
-X_train_esc = escalador.fit_transform(X_train)
-X_test_esc = escalador.transform(X_test)
+#Escalar características para que ninguna variable domine la distancia
+escalador = StandardScaler()#pone todas las columnas numericas en la misma escala para poder calcular la distancia entre puntos
+X_train_esc = escalador.fit_transform(X_train)#aprende la media y la desviacion de cada columna
+X_test_esc = escalador.transform(X_test)#usa la media y la desviacion calculadas 
 
-# 4. Experimentar con K, métrica y pesos (conceptos clave de la guía)
+#Experimentar con K, métrica y pesos 
 configuraciones = [
-    {"k": 3, "metric": "euclidean", "weights": "uniform"},
-    {"k": 5, "metric": "euclidean", "weights": "uniform"},
-    {"k": 5, "metric": "euclidean", "weights": "distance"},
+    {"k": 3, "metric": "euclidean", "weights": "uniform"},#k: cuantos vecinos cercanos se consultan
+    {"k": 5, "metric": "euclidean", "weights": "uniform"},#metric:manera en la que se mide la distancia entre puntos, linea recta o sumando diferencias?
+    {"k": 5, "metric": "euclidean", "weights": "distance"},#weights: decide que clase asignar a cada dato
     {"k": 7, "metric": "manhattan", "weights": "distance"},
     {"k": 11, "metric": "euclidean", "weights": "distance"},
 ]
 
-mejor_precision = -1.0
-mejor_config = None
-mejor_modelo = None
+mejor_precision = -1.0#inicio del modelo
+mejor_config = None#para guardar el diccionario ganador con mejor resultado
+mejor_modelo = None#guarda el objeto del modelo entrenado con mejor resultado
 
 print("\nComparación de modelos KNN:")
 for cfg in configuraciones:
-    t0 = time.time()
+    t0 = time.time()#guarda la hora exacta, en segundos antes de entrenar y predecir con la configuracion actual
+    #crear el clasificador
     modelo = KNeighborsClassifier(
-        n_neighbors=cfg["k"],
-        metric=cfg["metric"],
-        weights=cfg["weights"]
+        n_neighbors=cfg["k"],#nuevos vecinos
+        metric=cfg["metric"],#distancia
+        weights=cfg["weights"]#tipo de voto
     )
-    modelo.fit(X_train_esc, y_train)
-    pred = modelo.predict(X_test_esc)
-    duracion = time.time() - t0
+    modelo.fit(X_train_esc, y_train)#registra los modelos, datos de entrenamiento y etiquetas
+    pred = modelo.predict(X_test_esc)#predice las clases, comparandolas con los vecinos cercanos
+    duracion = time.time() - t0#resta el tiempo inicial al timepo actual parea saber ccuanto tiempo se tardo
 
+    #calcula la proporcion de los registros que fueron clasificados correctamente
     acc = accuracy_score(y_test, pred)
+    #imprime los pesos, precision en porcentaje y el tiempo en segundos
     print(
         f"K={cfg['k']:2d} | métrica={cfg['metric']:9s} | pesos={cfg['weights']:8s} "
         f"-> Precisión: {acc * 100:.2f}% | Tiempo: {duracion:.3f} s"
     )
 
+    #calcula cual es la mejor precision si la calculada actualmente o la ya guardada anteriormente
     if acc > mejor_precision:
         mejor_precision = acc
         mejor_config = cfg
         mejor_modelo = modelo
 
-# 5. Evaluación detallada del mejor modelo encontrado
+#Evaluación detallada del mejor modelo encontrado
 y_pred_mejor = mejor_modelo.predict(X_test_esc)
-
-print("\nMejor configuración:", mejor_config)
+#muestra que combinacion gano y su porcentaje de aciertos
+print("\nMejor configuración:", mejor_config)#
 print(f"Precisión final en prueba: {mejor_precision * 100:.2f}%")
+#imprimimos matriz, cada fila es la clase real y cada columna es la clase predicha
+#numeros en diagonal son los aciertos y los de afuera son los errores
 print("\nMatriz de confusión:")
 print(confusion_matrix(y_test, y_pred_mejor))
+#muestra la precision, el porcentaje que logro detectar el modelo y el balance entre la precision y el que logro detectar el modelo
 print("\nReporte de clasificación:")
 print(classification_report(y_test, y_pred_mejor))
