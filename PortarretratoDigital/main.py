@@ -1,10 +1,10 @@
-# Importa las clases de los otros archivos.
+#Importa las clases de los otros archivos
 from analizador import AnalizadorMultimediaIA
 from carrusel import CarruselMultimedia, ElementoCarrusel
 from portarretrato import PortarretratoDigitalApp
 
 
-# Lista de imagenes y videos que se muestran, en orden.
+#Lista de imagenes y videos que se muestran, en orden
 def obtener_elementos():
     return [
         ElementoCarrusel("imagen", "dataset/elefantes.jpg", "Elefantes"),
@@ -18,23 +18,23 @@ def obtener_elementos():
 
 
 def main():
-    # Crea el carrusel con los elementos.
+    #Crea el carrusel con los elementos
     carrusel = CarruselMultimedia(obtener_elementos())
 
-    # Carga los modelos de IA (descripcion, traduccion y voz).
+    #Carga los modelos de IA (descripcion, traduccion y voz)
     analizador = AnalizadorMultimediaIA()
 
-    # Crea la aplicacion web, cambia de elemento cada 10 segundos.
+    #Crea la aplicacion web, cambia de elemento cada 10 segundos
     app = PortarretratoDigitalApp(
         carrusel=carrusel,
         analizador=analizador,
         intervalo_segundos=10,
     )
 
-    # Inicia la pagina web.
+    #Inicia la pagina web.
     app.ejecutar()
 
 
-# Ejecuta el programa solo si se corre este archivo directamente.
+#Ejecuta el programa solo si se corre este archivo directamente
 if __name__ == "__main__":
     main()
